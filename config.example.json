@@ -1,0 +1,108 @@
+{
+  "host": "127.0.0.1",
+  "port": 4000,
+  "httpsPort": 4443,
+  "httpsEnabled": false,
+  "upstream": "http://127.0.0.1:5559",
+  "apiKey": "",
+  "defaultModel": "glm-5.3",
+  "rewriteAllClaudeModels": true,
+  "exposeClaudeModelsOnV1Models": true,
+  "showMappedModelInName": true,
+  "claudeModels": [
+    {
+      "id": "claude-fable-5-2",
+      "label": "Claude Fable 5.2",
+      "enabled": true
+    },
+    {
+      "id": "claude-fable-5-1",
+      "label": "Claude Fable 5.1",
+      "enabled": true
+    },
+    {
+      "id": "claude-opus-5-5",
+      "label": "Claude Opus 5.5",
+      "enabled": true
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "label": "Claude Sonnet 5.5",
+      "enabled": true
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "label": "Claude Haiku 5.5",
+      "enabled": true
+    },
+    {
+      "id": "claude-opus-5",
+      "label": "Claude Opus 5",
+      "enabled": true
+    },
+    {
+      "id": "claude-sonnet-5",
+      "label": "Claude Sonnet 5",
+      "enabled": true
+    },
+    {
+      "id": "claude-opus-4-8",
+      "label": "Claude Opus 4.8",
+      "enabled": true
+    },
+    {
+      "id": "claude-opus-4-7",
+      "label": "Claude Opus 4.7",
+      "enabled": true
+    },
+    {
+      "id": "claude-sonnet-4-6",
+      "label": "Claude Sonnet 4.6",
+      "enabled": true
+    },
+    {
+      "id": "claude-opus-4-6",
+      "label": "Claude Opus 4.6",
+      "enabled": true
+    },
+    {
+      "id": "claude-opus-4-5",
+      "label": "Claude Opus 4.5",
+      "enabled": true
+    },
+    {
+      "id": "claude-sonnet-4-5",
+      "label": "Claude Sonnet 4.5",
+      "enabled": true
+    },
+    {
+      "id": "claude-haiku-4-5",
+      "label": "Claude Haiku 4.5",
+      "enabled": true
+    },
+    {
+      "id": "claude-opus-4-1",
+      "label": "Claude Opus 4.1",
+      "enabled": true
+    },
+    {
+      "id": "claude-sonnet-4-0",
+      "label": "Claude Sonnet 4",
+      "enabled": true
+    },
+    {
+      "id": "claude-haiku-4-1",
+      "label": "Claude Haiku 4.1",
+      "enabled": true
+    }
+  ],
+  "upstreamModels": [],
+  "modelMap": {},
+  "portProxy": {
+    "listenHost": "127.0.0.1",
+    "listenPort": 5559,
+    "connectHost": "",
+    "connectPort": 5559,
+    "updatedAt": ""
+  }
+}

@@ -1,0 +1,6 @@
+node_modules/
+certs/
+config.json
+*.log
+.env
+.DS_Store

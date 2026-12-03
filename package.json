@@ -1,0 +1,12 @@
+{
+  "name": "claude-gateway-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Lightweight local reverse proxy that rewrites Claude model IDs to upstream gateway model IDs (e.g. glm-5.3) for Claude Desktop.",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test.mjs"
+  }
+}
