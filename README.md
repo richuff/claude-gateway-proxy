@@ -1,27 +1,33 @@
+English | [简体中文](README.zh-CN.md)
+
 # Claude Gateway Proxy
 
-用于将 **Claude Desktop** 的合规模型名（如 `claude-sonnet-4-5`、`anthropic/claude-*`）在本地透明改写为上游网关实际模型名（默认 `glm-5.3`）并流式转发给 `http://127.0.0.1:5559`。
+A lightweight local reverse proxy that transparently rewrites Claude Desktop's compliant model IDs
+(such as `claude-sonnet-4-5` and `anthropic/claude-*`) to the actual upstream gateway model
+(default: `glm-5.3`) and streams requests to `http://127.0.0.1:5559`.
 
-## 启动方式
+## Start
 
-双击运行 `start.cmd`，或在终端中执行：
+Double-click `start.cmd`, or run:
 
 ```powershell
-cd D:\Myscript\claude-gateway-proxy
+cd path\to\claude-gateway-proxy
 npm start
 ```
 
-默认监听：`http://127.0.0.1:4000`
+Default listener: `http://127.0.0.1:4000`
 
-## Claude Desktop 配置
+## Claude Desktop configuration
 
-- **Gateway base URL**：`http://127.0.0.1:4000`
-- **Model ID**：`claude-sonnet-4-5`
-- **Display name**：`glm-5.3`
-- **Claude model behind this ID**：`claude-sonnet-4-5`
+- **Gateway base URL**: `http://127.0.0.1:4000`
+- **Model ID**: `claude-sonnet-4-5`
+- **Display name**: `glm-5.3`
+- **Claude model behind this ID**: `claude-sonnet-4-5`
 
-## 自定义配置
+## Custom configuration
 
-首次运行前可复制 `config.example.json` 为 `config.json`，再按需修改监听端口、上游地址与模型映射规则。
+Before the first run, copy `config.example.json` to `config.json`, then adjust the listen port,
+upstream URL, and model mapping rules as needed.
 
-`config.json`、`certs/` 均为本地文件，已加入 `.gitignore`，不会提交到仓库；上游 API Key 也可通过环境变量 `UPSTREAM_API_KEY` 提供。
+`config.json` and `certs/` are local files listed in `.gitignore`; they are never committed.
+You can also provide the upstream API key through the `UPSTREAM_API_KEY` environment variable.
