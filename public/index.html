@@ -3,12 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Claude Gateway Proxy · 模型映射管理台</title>
+  <title>Claude Gateway Proxy · 多渠道路由管理台</title>
   <style>
     :root {
       --bg: #f8fafc;
       --surface: #ffffff;
-      --surface-soft: #f8fafc;
       --ink: #0f172a;
       --ink-2: #1e293b;
       --muted: #64748b;
@@ -43,11 +42,11 @@
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
     .wrap {
-      max-width: 1080px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 28px 22px 56px;
+      padding: 26px 22px 56px;
       display: grid;
-      gap: 18px;
+      gap: 16px;
     }
     header {
       display: flex;
@@ -81,14 +80,17 @@
     }
     .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .card-head h2 { margin: 0; font-size: 15px; font-weight: 650; color: var(--ink); }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 1.4fr) minmax(0, 0.8fr); gap: 12px; }
+    @media (max-width: 720px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-    label.field { display: grid; gap: 6px; font-size: 12px; color: var(--muted); font-weight: 600; }
+    label.field { display: grid; gap: 5px; font-size: 12px; color: var(--muted); font-weight: 600; min-width: 0; }
     input[type="text"], input[type="password"] {
       width: 100%;
       padding: 8px 12px;
-      border: 1px solid #dcdfe6;
-      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
       background: #ffffff;
       color: var(--ink);
       font: inherit;
@@ -96,49 +98,22 @@
       box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
       transition: border-color .2s, box-shadow .2s;
     }
-    input::placeholder { color: #64748b; opacity: 0.9; }
+    input::placeholder { color: #64748b; opacity: 0.85; }
     input:focus {
       outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(109, 134, 247, 0.22);
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
     }
 
-    select {
-      appearance: none;
-      -webkit-appearance: none;
-      background-color: #ffffff;
-      border: 1px solid #dcdfe6;
-      border-radius: 8px;
-      padding: 7px 32px 7px 12px;
-      font-size: 12.5px;
-      line-height: 1.5;
-      color: var(--ink-2);
-      cursor: pointer;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024' width='12' height='12'%3E%3Cpath fill='%23909399' d='M831.872 340.777a32 32 0 0 1 45.312 45.248l-344.32 344.896a32 32 0 0 1-45.248 0L143.296 386.025a32 32 0 0 1 45.312-45.248L512 662.08l319.872-321.303z'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 10px center;
-      background-size: 11px 11px;
-      box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
-      transition: border-color .2s, box-shadow .2s;
-      width: 100%;
-    }
-    select:hover { border-color: #c0c4cc; }
-    select:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(109, 134, 247, 0.2);
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024' width='12' height='12'%3E%3Cpath fill='%236d86f7' d='M831.872 340.777a32 32 0 0 1 45.312 45.248l-344.32 344.896a32 32 0 0 1-45.248 0L143.296 386.025a32 32 0 0 1 45.312-45.248L512 662.08l319.872-321.303z'/%3E%3C/svg%3E");
-    }
-
-    .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     button {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 8px 14px;
-      border-radius: 8px;
+      padding: 7px 13px;
+      border-radius: 9px;
       border: 1px solid #d1dbfe;
       background: #ffffff;
       color: var(--ink-2);
-      font: inherit; font-size: 13px; font-weight: 600;
+      font: inherit; font-size: 12.5px; font-weight: 600;
       cursor: pointer;
       box-shadow: 0 1px 3px 0 rgba(85, 110, 242, 0.05);
       transition: all 0.15s ease;
@@ -150,12 +125,137 @@
       color: #fff;
       box-shadow: 0 4px 12px -2px rgba(85, 110, 242, 0.35);
     }
-    button.primary:hover:not(:disabled) {
-      filter: brightness(1.05);
-      transform: translateY(-1px);
+    button.primary:hover:not(:disabled) { filter: brightness(1.05); transform: translateY(-1px); }
+    button.small { padding: 5px 10px; font-size: 12px; }
+    button.icon-btn {
+      width: 32px; height: 32px; padding: 0; border-radius: 8px;
     }
-    button.small { padding: 6px 11px; font-size: 12px; }
+    button.icon-btn.sm { width: 28px; height: 28px; border-radius: 7px; }
+    button.danger { color: var(--red); border-color: #fecaca; }
+    button.danger:hover:not(:disabled) { background: var(--red-bg); border-color: #fca5a5; color: var(--red); }
     button:disabled { opacity: 0.5; cursor: default; transform: none; }
+    button svg { flex-shrink: 0; }
+
+    /* Sleek Dropdown UI (sleek-dropdown-ui skill) */
+    .el-select-trigger { position: relative; width: 100%; min-width: 0; }
+    .el-select-btn {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #1e293b;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      text-align: left;
+    }
+    .el-select-btn:hover { border-color: #94a3b8; background: #ffffff; color: #0f172a; }
+    .el-select-btn.is-open {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+    .el-select-label {
+      flex: 1; min-width: 0;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .el-select-label.placeholder { color: #94a3b8; font-weight: 500; }
+    .el-select-chevron {
+      width: 14px; height: 14px; color: #94a3b8;
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+    .el-select-btn.is-open .el-select-chevron {
+      transform: rotate(180deg);
+      color: #4f46e5;
+    }
+    .el-dropdown-popper {
+      position: fixed;
+      min-width: 210px;
+      z-index: 9999;
+      background: #ffffff;
+      border: 1px solid #d1dbfe;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px -5px rgba(85, 110, 242, 0.12), 0 8px 10px -6px rgba(85, 110, 242, 0.06);
+      padding: 4px 0;
+      max-height: 250px;
+      overflow-y: auto;
+      transform-origin: top center;
+      animation: elDropdownSlideIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+      display: none;
+    }
+    .el-dropdown-popper.is-open { display: block; }
+    .el-dropdown-popper.has-search {
+      max-height: none;
+      overflow: hidden;
+      padding: 0;
+    }
+    .el-dropdown-search-wrap {
+      padding: 8px;
+      border-bottom: 1px solid #f1f5f9;
+      background: #ffffff;
+    }
+    .el-dropdown-search {
+      width: 100%;
+      padding: 6px 10px !important;
+      font-size: 12px !important;
+      border-radius: 8px !important;
+      background: #f8fafc !important;
+      border: 1px solid #e2e8f0 !important;
+    }
+    .el-dropdown-search:focus {
+      background: #ffffff !important;
+      border-color: #6366f1 !important;
+      box-shadow: none !important;
+    }
+    .el-dropdown-scroll {
+      max-height: 210px;
+      overflow-y: auto;
+      padding: 4px 0;
+    }
+    .el-dropdown-scroll::-webkit-scrollbar,
+    .el-dropdown-popper::-webkit-scrollbar { width: 5px; }
+    .el-dropdown-scroll::-webkit-scrollbar-thumb,
+    .el-dropdown-popper::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+
+    @keyframes elDropdownSlideIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .el-dropdown-group {
+      padding: 6px 12px 3px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      background: #f8fafc;
+      border-top: 1px solid #f1f5f9;
+    }
+    .el-dropdown-group:first-child { border-top: 0; }
+    .el-dropdown-item {
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: #334155;
+      cursor: pointer;
+      transition: background-color 0.15s, color 0.15s;
+    }
+    .el-dropdown-item-label {
+      flex: 1; min-width: 0;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      font-family: Consolas, ui-monospace, monospace;
+    }
+    .el-dropdown-item:hover { background-color: #f4f6ff; color: #556ef2; }
+    .el-dropdown-item.is-selected { background-color: #e8ecff; color: #4358d7; font-weight: 600; }
+    .el-dropdown-check { color: #4f46e5; font-weight: 700; flex-shrink: 0; }
+    .el-dropdown-empty { padding: 14px; text-align: center; font-size: 12px; color: #94a3b8; }
 
     .pill {
       display: inline-flex; align-items: center; gap: 7px;
@@ -168,7 +268,7 @@
     .check-row input { width: 16px; height: 16px; accent-color: var(--accent-deep); }
 
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid #eef2ff; vertical-align: middle; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #eef2ff; vertical-align: middle; }
     th { font-size: 12px; color: var(--muted); font-weight: 600; background: #f8fafc; }
     tr:hover td { background: rgba(241, 245, 255, 0.45); }
     code {
@@ -182,24 +282,111 @@
     }
 
     .notice {
-      padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 500;
-      background: var(--green-bg); color: var(--green); border: 1px solid #bbf7d0;
+      position: fixed;
+      top: 20px;
+      right: 24px;
+      z-index: 9999;
+      max-width: min(420px, calc(100vw - 48px));
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #ffffff;
+      color: var(--green);
+      border: 1px solid #bbf7d0;
+      box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.14), 0 4px 10px -2px rgba(21, 128, 61, 0.08);
       display: none;
+      animation: elDropdownSlideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .notice.error { background: var(--red-bg); color: var(--red); border-color: #fecaca; }
+    .notice.error { background: #fffafa; color: var(--red); border-color: #fecaca; }
     .notice.show { display: block; }
 
     .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip { font-size: 12px; }
     .muted { color: var(--muted); font-size: 12.5px; }
     .logs {
-      max-height: 210px; overflow: auto;
+      max-height: 480px; overflow: auto;
       font-size: 12px; font-family: Consolas, monospace;
       background: #f8fafc; padding: 10px 12px;
       border-radius: 10px; border: 1px solid #e2e8f0;
+      display: grid; gap: 6px;
     }
-    .log-item { padding: 4px 0; border-bottom: 1px dashed #e2e8f0; }
-    .log-item:last-child { border-bottom: 0; }
+    .log-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .log-card.err { border-color: #fecaca; background: #fffafa; }
+    .log-summary { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .status-tag {
+      font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 5px;
+      background: var(--green-bg); color: var(--green);
+    }
+    .status-tag.err { background: var(--red-bg); color: var(--red); }
+    .proto-tag {
+      font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 5px;
+      background: #eef2ff; color: #4338ca;
+    }
+    .log-error-box {
+      margin-top: 6px; padding: 6px 8px; border-radius: 6px;
+      background: #fef2f2; color: #991b1b; border: 1px solid #fecaca;
+      white-space: pre-wrap; word-break: break-all; font-size: 11.5px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      box-shadow: 0 2px 10px -2px rgba(85, 110, 242, 0.05);
+      flex-wrap: wrap;
+    }
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 15px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: none;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .nav-tab:hover { background: rgba(241, 245, 255, 0.8); color: var(--ink); border-color: transparent; }
+    .nav-tab.active {
+      background: linear-gradient(135deg, #6d86f7, #556ef2);
+      color: #ffffff;
+      box-shadow: 0 4px 12px -2px rgba(85, 110, 242, 0.35);
+    }
+    .tab-badge {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(109, 134, 247, 0.14);
+      color: var(--accent-deep);
+      font-weight: 700;
+    }
+    .nav-tab.active .tab-badge { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
+    .tab-panel { display: none; gap: 16px; }
+    .tab-panel.active { display: grid; }
+
+    .channel-item {
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: #ffffff;
+      display: grid;
+      gap: 10px;
+    }
+    .channel-item.default { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(109, 134, 247, 0.12); }
   </style>
 </head>
 <body>
@@ -208,8 +395,8 @@
       <div class="brand">
         <div class="brand-icon">CG</div>
         <div>
-          <h1>Claude Gateway Proxy · 模型映射管理台</h1>
-          <div class="subtitle">内置 Claude 模型目录 · 一键拉取上游模型 · 可视化选择映射 · Claude Desktop 一键发现全部模型</div>
+          <h1>Claude Gateway Proxy · 多渠道路由管理台</h1>
+          <div class="subtitle">多上游路由 · Anthropic / OpenAI 双向协议转换 · 参数自动清洗 · Claude Desktop 一键发现</div>
         </div>
       </div>
       <div class="pill"><span class="dot"></span>本地运行中 · <span id="listen-addr">http://127.0.0.1:4000</span></div>
@@ -217,49 +404,180 @@
 
     <div id="notice" class="notice"></div>
 
-    <section class="glass-card">
-      <div class="card-head">
-        <h2>1. 上游网关与一键拉取</h2>
-        <div class="row">
-          <button id="btn-fetch" class="primary">一键获取上游所有模型</button>
-          <button id="btn-save">保存配置</button>
-        </div>
-      </div>
-      <div class="grid-2">
-        <label class="field">上游网关地址 (Upstream URL)
-          <input id="upstream" type="text" placeholder="http://127.0.0.1:5559" />
-        </label>
-        <label class="field">上游 API Key（可选，仅用于管理台一键拉取模型）
-          <input id="apiKey" type="password" placeholder="sk-... (如上游需要鉴权)" autocomplete="off" />
-        </label>
-        <label class="field">默认兜底目标模型 (未单独指定时的默认映射)
-          <select id="defaultModel"></select>
-        </label>
-      </div>
-      <div class="row">
-        <label class="check-row">
-          <input id="exposeV1" type="checkbox" />
-          <span>允许 Claude Desktop 通过 <code>GET /v1/models</code> 一键获取下列所有已启用的 Claude 模型</span>
-        </label>
-        <label class="check-row">
-          <input id="rewriteAll" type="checkbox" />
-          <span>自动把未单独映射的 <code>claude-*</code> 请求也转发到默认目标模型</span>
-        </label>
-      </div>
-      <div class="row">
-        <button id="btn-toggle-name" class="small" type="button">名称显示：带映射后缀</button>
-        <span class="muted">模型列表显示效果：<code id="name-preview">Claude Fable 5.2 (glm-5.3)</code></span>
-      </div>
-      <div>
-        <div class="muted" style="margin-bottom:6px">已获取的上游可用模型（<span id="upstream-count">0</span> 个）：</div>
-        <div id="upstream-chips" class="chips"></div>
-      </div>
-      <div style="border-top:1px dashed #e2e8f0; padding-top:14px; display:grid; gap:14px">
+    <nav class="nav-tabs" role="tablist" aria-label="功能菜单">
+      <button type="button" class="nav-tab active" data-tab="models" role="tab" aria-selected="true">
+        模型映射 <span class="tab-badge" id="badge-models">0</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="channels" role="tab" aria-selected="false">
+        上游渠道 <span class="tab-badge" id="badge-channels">1</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="portproxy" role="tab" aria-selected="false">
+        5559 端口中转
+      </button>
+      <button type="button" class="nav-tab" data-tab="settings" role="tab" aria-selected="false">
+        兼容设置
+      </button>
+      <button type="button" class="nav-tab" data-tab="https" role="tab" aria-selected="false">
+        HTTPS 与接入
+      </button>
+      <button type="button" class="nav-tab" data-tab="logs" role="tab" aria-selected="false">
+        转发日志 <span class="tab-badge" id="badge-logs">0</span>
+      </button>
+    </nav>
+
+    <!-- Tab 1: 模型映射（专注默认路由与映射表） -->
+    <div class="tab-panel active" data-panel="models">
+      <section class="glass-card">
         <div class="card-head">
-          <h2 style="font-size:14px">5559 上游中转映射（netsh portproxy）</h2>
-          <span class="muted" id="pp-updated">尚未记录</span>
+          <h2>默认路由</h2>
+          <div class="row">
+            <button id="btn-fetch" class="primary small" title="从当前默认上游拉取模型">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              拉取模型
+            </button>
+            <button id="btn-save" class="icon-btn" title="保存默认路由" aria-label="保存默认路由">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            </button>
+          </div>
         </div>
         <div class="grid-2">
+          <label class="field">默认上游渠道
+            <div id="defaultChannel-host"></div>
+          </label>
+          <label class="field">默认兜底目标模型
+            <div id="defaultModel-host"></div>
+          </label>
+        </div>
+      </section>
+
+      <section class="glass-card">
+        <div class="card-head">
+          <h2>Claude 模型记录与映射选择</h2>
+          <button id="btn-save-bottom" class="primary small">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            保存映射
+          </button>
+        </div>
+        <div class="row" style="justify-content:space-between; background:#f8fafc; padding:10px 12px; border-radius:10px; border:1px solid #eef2ff">
+          <div class="row">
+            <input id="new-claude-id" type="text" placeholder="新增 Claude 模型 ID（如 claude-opus-4-6）" style="width:230px" />
+            <input id="new-claude-label" type="text" placeholder="显示名（可选）" style="width:140px" />
+            <button id="btn-add-claude" class="icon-btn sm" title="添加 Claude 模型" aria-label="添加 Claude 模型">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+          </div>
+          <div class="row">
+            <span class="muted">统一设为：</span>
+            <div id="batch-target-host" style="min-width:200px"></div>
+            <button id="btn-batch" class="small" title="把表格内所有模型都填充为左侧选中的目标（需再点保存）">一键套用</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:56px">暴露</th>
+              <th>Claude 模型 ID</th>
+              <th>显示名称</th>
+              <th style="width:320px">路由渠道与目标模型</th>
+              <th style="width:56px">删除</th>
+            </tr>
+          </thead>
+          <tbody id="model-rows"></tbody>
+        </table>
+      </section>
+    </div>
+
+    <!-- Tab 3: 兼容与系统设置 -->
+    <div class="tab-panel" data-panel="settings">
+      <section class="glass-card">
+        <div class="card-head">
+          <h2>模型发现与名称显示</h2>
+          <button id="btn-save-settings" class="primary small">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            保存设置
+          </button>
+        </div>
+        <div style="display:grid; gap:10px">
+          <label class="check-row">
+            <input id="exposeV1" type="checkbox" />
+            <span>允许 Claude Desktop 通过 <code>GET /v1/models</code> 一键获取所有已启用模型</span>
+          </label>
+          <label class="check-row">
+            <input id="rewriteAll" type="checkbox" />
+            <span>未单独映射的 <code>claude-*</code> 自动转发到默认渠道与模型</span>
+          </label>
+          <div class="row" style="margin-top:2px">
+            <span class="muted">模型名称显示格式：</span>
+            <button id="btn-toggle-name" class="small" type="button">名称显示：带映射后缀</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="glass-card">
+        <div class="card-head">
+          <h2>Anthropic 专属参数自动清洗</h2>
+        </div>
+        <div class="muted">当第三方网关或开源模型遇到不识别的 Claude 专属字段报 <code>400 Bad Request</code> 时，勾选对应清洗项后点击上方“保存设置”：</div>
+        <div style="display:grid; gap:10px">
+          <label class="check-row">
+            <input id="san-betas" type="checkbox" />
+            <span>剥离 <code>anthropic-beta</code> 请求头（如 <code>interleaved-thinking</code>、<code>context-1m</code>）</span>
+          </label>
+          <label class="check-row">
+            <input id="san-cache" type="checkbox" />
+            <span>剥离请求体中的 <code>cache_control</code> 缓存标记</span>
+          </label>
+          <label class="check-row">
+            <input id="san-thinking" type="checkbox" />
+            <span>剥离 <code>thinking</code> / <code>output_config</code> / <code>context_management</code> 字段</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="glass-card">
+        <div class="card-head">
+          <h2>开机自启与后台守护（Windows 任务计划程序）</h2>
+          <button id="btn-autostart-toggle" class="primary small" type="button">一键开启开机自启</button>
+        </div>
+        <div class="muted">
+          当前状态：<b id="autostart-status">检测中…</b>。开启后会在 Windows 任务计划程序根目录注册 <code>ClaudeGatewayProxy</code>，登录系统时零黑框静默后台启动（自动适配当前电脑的 Node 与项目路径）。
+        </div>
+      </section>
+    </div>
+
+    <!-- Tab 2: 多上游渠道管理 -->
+    <div class="tab-panel" data-panel="channels">
+      <section class="glass-card">
+        <div class="card-head">
+          <h2>上游渠道管理（支持 Anthropic & OpenAI 兼容协议）</h2>
+          <div class="row">
+            <button id="btn-add-channel" class="icon-btn" title="新增上游渠道" aria-label="新增上游渠道">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+            <button id="btn-fetch-all-channels" class="primary small" title="拉取全部渠道的模型列表">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              全部拉取
+            </button>
+            <button id="btn-save-channels" class="icon-btn" title="保存渠道配置" aria-label="保存渠道配置">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="muted">
+          当渠道协议设为 <b>OpenAI 兼容 (/v1/chat/completions)</b> 时，代理会自动把 Claude Desktop 的 <code>/v1/messages</code> 请求、Tool Calling 与 SSE 流式响应双向转换为 OpenAI 格式。
+        </div>
+        <div id="channel-list" style="display:grid; gap:12px"></div>
+      </section>
+    </div>
+
+    <!-- Tab 3: 5559 端口中转 -->
+    <div class="tab-panel" data-panel="portproxy">
+      <section class="glass-card">
+        <div class="card-head">
+          <h2>5559 上游中转映射（netsh portproxy）</h2>
+          <span class="muted" id="pp-updated">尚未记录</span>
+        </div>
+        <div class="grid-4">
           <label class="field">监听地址（本机）
             <input id="pp-listen-host" type="text" placeholder="127.0.0.1" />
           </label>
@@ -278,180 +596,447 @@
           <div id="pp-command" class="logs" style="max-height:none;white-space:pre-wrap"></div>
           <div class="row" style="margin-top:8px">
             <button id="btn-pp-save" class="primary small">保存记录</button>
-            <button id="btn-pp-copy" class="small">复制命令</button>
+            <button id="btn-pp-copy" class="icon-btn sm" title="复制命令" aria-label="复制命令">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
             <span class="muted" id="pp-current"></span>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
 
-    <section class="glass-card">
-      <div class="card-head">
-        <h2>2. Claude 模型记录与映射选择</h2>
-        <div class="row">
-          <select id="batch-target" style="width:auto;min-width:170px"></select>
-          <button id="btn-batch" class="small">全部映射到所选模型</button>
+    <!-- Tab 4: HTTPS 与接入 -->
+    <div class="tab-panel" data-panel="https">
+      <section class="glass-card">
+        <div class="card-head">
+          <h2>HTTPS 访问（Claude Desktop 要求）</h2>
+          <div class="row">
+            <button id="btn-https-toggle" class="primary small">一键启用 HTTPS</button>
+            <button id="btn-copy-https" class="icon-btn sm" title="复制 HTTPS 地址" aria-label="复制 HTTPS 地址">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
         </div>
-      </div>
-      <div class="row">
-        <input id="new-claude-id" type="text" placeholder="新增 Claude 模型 ID（例如 claude-opus-4-6）" style="max-width:290px" />
-        <input id="new-claude-label" type="text" placeholder="显示名称（可选）" style="max-width:210px" />
-        <button id="btn-add-claude" class="small">+ 添加 Claude 模型</button>
-      </div>
-      <table>
-        <thead>
-          <tr>
-            <th style="width:64px">暴露</th>
-            <th>Claude 模型 ID</th>
-            <th>显示名称</th>
-            <th style="width:270px">映射到上游实际模型</th>
-            <th style="width:76px">操作</th>
-          </tr>
-        </thead>
-        <tbody id="model-rows"></tbody>
-      </table>
-      <div class="row" style="justify-content:space-between">
-        <span class="muted">提示：修改映射后点击“保存配置”，Claude Desktop 无需重启代理即可立即生效。</span>
-        <button id="btn-save-bottom" class="primary">保存全部映射</button>
-      </div>
-    </section>
-
-    <section class="glass-card">
-      <div class="card-head">
-        <h2>3. HTTPS 访问（Claude Desktop 要求）</h2>
-        <div class="row">
-          <button id="btn-https-toggle" class="primary">一键启用 HTTPS</button>
-          <button id="btn-copy-https" class="small">复制 HTTPS 地址</button>
+        <div class="muted">
+          当前状态：<b id="https-status">未启用</b>。启用时会自动生成自签名证书、导入到「当前用户 → 受信任的根证书颁发机构」，
+          并在 <code id="https-url">https://127.0.0.1:4443</code> 提供 HTTPS 代理服务（HTTP 管理台不受影响）。
         </div>
-      </div>
-      <div class="muted">
-        当前状态：<b id="https-status">未启用</b>。启用时会自动生成自签名证书、导入到「当前用户 → 受信任的根证书颁发机构」，
-        并在 <code id="https-url">https://127.0.0.1:4443</code> 提供 HTTPS 代理服务（HTTP 管理台不受影响）。
-      </div>
-      <div class="muted">
-        在 Claude Desktop 的 Gateway 地址中填写上面的 HTTPS 地址即可；若仍提示证书不受信任，请完全退出并重启 Claude Desktop 后再试。
-      </div>
-    </section>
+        <div class="muted">
+          在 Claude Desktop 的 Gateway 地址中填写上面的 HTTPS 地址即可；若仍提示证书不受信任，请完全退出并重启 Claude Desktop 后再试。
+        </div>
+      </section>
 
-    <section class="glass-card">
-      <div class="card-head">
-        <h2>4. Claude Desktop 快速接入与日志</h2>
-        <button id="btn-copy-url" class="small">复制 Gateway URL</button>
-      </div>
-      <div class="muted">
-        在 Claude Desktop 中将 <b>Gateway base URL</b> 设为 <code id="gateway-url">http://127.0.0.1:4000</code>；
-        点击「获取/刷新模型」即可一键获取上方所有已勾选的 <code>claude-*</code> 模型，发送对话时会自动按映射改写为对应的上游模型（如 <code>glm-5.3</code>）。
-      </div>
-      <div class="card-head" style="margin-top:4px">
-        <h2 style="font-size:14px">最近转发日志</h2>
-        <button id="btn-refresh-logs" class="small">刷新日志</button>
-      </div>
-      <div id="logs" class="logs"><span class="muted">暂无请求日志</span></div>
-    </section>
+      <section class="glass-card">
+        <div class="card-head">
+          <h2>Claude Desktop 快速接入说明</h2>
+          <button id="btn-copy-url" class="icon-btn sm" title="复制 HTTP 地址" aria-label="复制 HTTP 地址">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+        <div class="muted">
+          在 Claude Desktop 中将 <b>Gateway base URL</b> 设为 <code id="gateway-url">http://127.0.0.1:4000</code>（或上方 HTTPS 地址）；
+          点击「获取/刷新模型」即可一键获取所有已勾选的 <code>claude-*</code> 模型，发送对话时会自动按映射改写并路由到对应上游。
+        </div>
+      </section>
+    </div>
+
+    <!-- Tab 5: 转发日志 -->
+    <div class="tab-panel" data-panel="logs">
+      <section class="glass-card">
+        <div class="card-head">
+          <h2>最近转发日志（含耗时、Token 与错误详情）</h2>
+          <button id="btn-refresh-logs" class="icon-btn sm" title="刷新日志" aria-label="刷新日志">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </button>
+        </div>
+        <div id="logs" class="logs"><span class="muted">暂无请求日志</span></div>
+      </section>
+    </div>
   </div>
 
   <script>
     let state = null;
+    let activeDropdown = null;
     const $ = id => document.getElementById(id);
+
+    const ICON_TRASH = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+    const ICON_FETCH = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+    const ICON_CHEVRON = '<svg class="el-select-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" /></svg>';
+
+    function closeActiveDropdown() {
+      if (!activeDropdown) return;
+      activeDropdown.btn.classList.remove('is-open');
+      activeDropdown.popper.classList.remove('is-open');
+      if (activeDropdown.popper.parentNode === document.body) {
+        activeDropdown.root.appendChild(activeDropdown.popper);
+      }
+      activeDropdown = null;
+    }
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.el-select-trigger') && !e.target.closest('.el-dropdown-popper')) {
+        closeActiveDropdown();
+      }
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeActiveDropdown();
+    });
+    window.addEventListener('resize', closeActiveDropdown);
+    window.addEventListener('scroll', e => {
+      if (activeDropdown && !e.target?.closest?.('.el-dropdown-popper')) {
+        closeActiveDropdown();
+      }
+    }, true);
+
+    // Sleek Dropdown Component (following sleek-dropdown-ui skill)
+    function createSleekSelect({ host, value, items = [], placeholder = '-- 请选择 --', onChange }) {
+      host.innerHTML = '';
+      const root = document.createElement('div');
+      root.className = 'el-select-trigger';
+
+      const flatOptions = items.filter(it => !it.isGroup);
+      const selectedItem = flatOptions.find(it => it.value === value);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'el-select-btn';
+      const labelSpan = document.createElement('span');
+      labelSpan.className = 'el-select-label' + (selectedItem ? '' : ' placeholder');
+      labelSpan.textContent = selectedItem ? selectedItem.displayLabel || selectedItem.label : placeholder;
+      labelSpan.title = labelSpan.textContent;
+      btn.appendChild(labelSpan);
+      btn.insertAdjacentHTML('beforeend', ICON_CHEVRON);
+
+      const popper = document.createElement('div');
+      const useSearch = flatOptions.length > 5;
+      popper.className = 'el-dropdown-popper' + (useSearch ? ' has-search' : '');
+
+      let searchInput = null;
+      if (useSearch) {
+        const sw = document.createElement('div');
+        sw.className = 'el-dropdown-search-wrap';
+        searchInput = document.createElement('input');
+        searchInput.type = 'text';
+        searchInput.className = 'el-dropdown-search';
+        searchInput.placeholder = '快速过滤...';
+        searchInput.onclick = e => e.stopPropagation();
+        sw.appendChild(searchInput);
+        popper.appendChild(sw);
+      }
+
+      const listEl = document.createElement('div');
+      listEl.className = 'el-dropdown-scroll';
+      popper.appendChild(listEl);
+
+      function renderItems(query = '') {
+        listEl.innerHTML = '';
+        const q = query.trim().toLowerCase();
+        let matchCount = 0;
+        let currentGroupEl = null;
+
+        for (const it of items) {
+          if (it.isGroup) {
+            currentGroupEl = document.createElement('div');
+            currentGroupEl.className = 'el-dropdown-group';
+            currentGroupEl.textContent = it.label;
+            currentGroupEl._used = false;
+            continue;
+          }
+          if (q && !it.label.toLowerCase().includes(q) && !(it.displayLabel || '').toLowerCase().includes(q)) {
+            continue;
+          }
+          if (currentGroupEl && !currentGroupEl._used) {
+            listEl.appendChild(currentGroupEl);
+            currentGroupEl._used = true;
+          }
+          matchCount++;
+          const row = document.createElement('div');
+          row.className = 'el-dropdown-item' + (it.value === value ? ' is-selected' : '');
+          const textEl = document.createElement('span');
+          textEl.className = 'el-dropdown-item-label';
+          textEl.textContent = it.label;
+          textEl.title = it.label;
+          row.appendChild(textEl);
+          if (it.value === value) {
+            const chk = document.createElement('span');
+            chk.className = 'el-dropdown-check';
+            chk.textContent = '✓';
+            row.appendChild(chk);
+          }
+          row.onclick = e => {
+            e.stopPropagation();
+            value = it.value;
+            labelSpan.textContent = it.displayLabel || it.label;
+            labelSpan.classList.remove('placeholder');
+            labelSpan.title = labelSpan.textContent;
+            closeActiveDropdown();
+            onChange?.(it.value);
+          };
+          listEl.appendChild(row);
+        }
+
+        if (matchCount === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'el-dropdown-empty';
+          empty.textContent = '未找到匹配项';
+          listEl.appendChild(empty);
+        }
+      }
+
+      renderItems();
+      if (searchInput) {
+        searchInput.oninput = () => renderItems(searchInput.value);
+      }
+
+      btn.onclick = e => {
+        e.stopPropagation();
+        const wasOpen = popper.classList.contains('is-open');
+        closeActiveDropdown();
+        if (!wasOpen) {
+          document.body.appendChild(popper);
+          const rect = btn.getBoundingClientRect();
+          popper.style.width = `${Math.max(rect.width, 210)}px`;
+          popper.style.left = `${Math.min(rect.left, window.innerWidth - Math.max(rect.width, 210) - 8)}px`;
+          btn.classList.add('is-open');
+          popper.classList.add('is-open');
+          const popHeight = popper.offsetHeight || 250;
+          const spaceBelow = window.innerHeight - rect.bottom - 8;
+          if (spaceBelow < popHeight && rect.top > spaceBelow) {
+            popper.style.top = `${Math.max(8, rect.top - popHeight - 4)}px`;
+          } else {
+            popper.style.top = `${rect.bottom + 4}px`;
+          }
+          activeDropdown = { btn, popper, root };
+          if (searchInput) {
+            searchInput.value = '';
+            renderItems('');
+            setTimeout(() => searchInput.focus(), 10);
+          }
+        }
+      };
+
+      root.append(btn, popper);
+      host.appendChild(root);
+      return { getValue: () => value };
+    }
 
     function showNotice(text, isError = false) {
       const el = $('notice');
+      if (!el) return;
       el.textContent = text;
       el.className = 'notice show' + (isError ? ' error' : '');
       clearTimeout(showNotice._t);
       showNotice._t = setTimeout(() => { el.className = 'notice'; }, 4000);
     }
 
-    function fillUpstreamSelect(selectEl, currentVal, includeDefaultOption = false, usedCount = null) {
-      const models = new Set(state.config.upstreamModels || []);
-      if (state.config.defaultModel) models.add(state.config.defaultModel);
-      if (currentVal) models.add(currentVal);
-      selectEl.innerHTML = '';
+    function encodeTarget(channelId, model) {
+      return `${channelId}::${model}`;
+    }
+
+    function decodeTarget(val) {
+      const idx = String(val || '').indexOf('::');
+      if (idx === -1) return { channelId: state.config.defaultChannelId, model: val };
+      return { channelId: val.slice(0, idx), model: val.slice(idx + 2) };
+    }
+
+    function getMappingValue(claudeId) {
+      const entry = state.config.modelMap[claudeId];
+      if (!entry) return '';
+      if (typeof entry === 'string') return encodeTarget(state.config.defaultChannelId, entry);
+      return encodeTarget(entry.channelId || state.config.defaultChannelId, entry.model || '');
+    }
+
+    function buildGroupedItems(currentVal, includeDefaultOption = false) {
+      const items = [];
       if (includeDefaultOption) {
-        const opt = document.createElement('option');
-        opt.value = '';
-        opt.textContent = `使用默认目标模型 (${state.config.defaultModel})`;
-        selectEl.appendChild(opt);
+        items.push({
+          value: '',
+          label: `使用默认 (${state.config.defaultModel})`,
+          displayLabel: `使用默认 (${state.config.defaultModel})`,
+        });
       }
-      for (const id of models) {
-        const opt = document.createElement('option');
-        opt.value = id;
-        const used = usedCount ? (usedCount[id] || 0) : 0;
-        opt.textContent = used > 0 ? `${id}　✓ 已被选过（${used}）` : id;
-        selectEl.appendChild(opt);
+      const seenValues = new Set();
+      for (const ch of (state.config.channels || [])) {
+        const models = [...(ch.models || [])];
+        if (ch.id === state.config.defaultChannelId && state.config.defaultModel && !models.includes(state.config.defaultModel)) {
+          models.unshift(state.config.defaultModel);
+        }
+        if (!models.length) continue;
+        items.push({ isGroup: true, label: `${ch.name} · ${ch.protocol === 'openai' ? 'OpenAI' : 'Anthropic'}` });
+        for (const m of models) {
+          const val = encodeTarget(ch.id, m);
+          seenValues.add(val);
+          items.push({ value: val, label: m, displayLabel: `${ch.name} / ${m}` });
+        }
       }
-      selectEl.value = currentVal || '';
+      if (currentVal && !seenValues.has(currentVal)) {
+        const { model } = decodeTarget(currentVal);
+        items.push({ value: currentVal, label: `${model} (已保存)`, displayLabel: model });
+      }
+      return items;
     }
 
     function updateNameToggle() {
-      const show = state.config.showMappedModelInName !== false;
       const btn = $('btn-toggle-name');
-      btn.textContent = show ? '名称显示：带映射后缀' : '名称显示：仅模型名';
-      btn.classList.toggle('primary', show);
-      const sample = state.config.claudeModels[0];
-      if (sample) {
-        const mapped = state.config.modelMap[sample.id] || state.config.defaultModel;
-        $('name-preview').textContent = show && mapped && mapped !== sample.id
-          ? `${sample.label || sample.id} (${mapped})`
-          : (sample.label || sample.id);
-      }
+      if (!btn) return;
+      const show = state.config.showMappedModelInName !== false;
+      btn.textContent = show ? '名称显示：带映射后缀' : '名称显示：仅 Claude 名称';
     }
 
     function updateHttpsUi() {
-      const info = state.https || {};
-      const port = info.port || 4443;
-      const url = `https://${location.hostname || '127.0.0.1'}:${port}`;
-      $('https-url').textContent = url;
-      $('https-status').textContent = info.enabled
-        ? `已启用 · ${url}`
-        : (info.error ? `未启用（${info.error}）` : '未启用');
-      const btn = $('btn-https-toggle');
-      btn.textContent = info.enabled ? '关闭 HTTPS' : '一键启用 HTTPS';
-      btn.classList.toggle('primary', !info.enabled);
-      $('btn-copy-https').disabled = !info.enabled;
+      const https = state.https || {};
+      if ($('https-url')) $('https-url').textContent = https.url || 'https://127.0.0.1:4443';
+      if ($('https-status')) $('https-status').textContent = https.enabled ? `已启用 (${https.url})` : (https.error ? `启动失败：${https.error}` : '未启用');
+      if ($('btn-https-toggle')) $('btn-https-toggle').textContent = https.enabled ? '关闭 HTTPS' : '一键启用 HTTPS';
     }
 
     function buildPortProxyCommand(pp) {
-      const lh = pp.listenHost || '127.0.0.1';
-      const lp = pp.listenPort || 5559;
-      const ch = pp.connectHost || '0.0.0.0';
-      const cp = pp.connectPort || 5559;
-      return `netsh interface portproxy delete v4tov4 listenaddress=${lh} listenport=${lp}\nnetsh interface portproxy add v4tov4 listenaddress=${lh} listenport=${lp} connectaddress=${ch} connectport=${cp}`;
+      return `netsh interface portproxy delete v4tov4 listenaddress=${pp.listenHost} listenport=${pp.listenPort}\n` +
+        `netsh interface portproxy add v4tov4 listenaddress=${pp.listenHost} listenport=${pp.listenPort} connectaddress=${pp.connectHost || '<中转站IP>'} connectport=${pp.connectPort}`;
     }
 
     function readPortProxyInputs() {
       return {
         listenHost: $('pp-listen-host').value.trim() || '127.0.0.1',
-        listenPort: Number($('pp-listen-port').value.trim()),
+        listenPort: Number($('pp-listen-port').value.trim()) || 5559,
         connectHost: $('pp-connect-host').value.trim(),
-        connectPort: Number($('pp-connect-port').value.trim()),
+        connectPort: Number($('pp-connect-port').value.trim()) || 5559,
       };
     }
 
     function updatePortProxyPreview() {
-      $('pp-command').textContent = buildPortProxyCommand(readPortProxyInputs());
+      if ($('pp-command')) $('pp-command').textContent = buildPortProxyCommand(readPortProxyInputs());
     }
 
     function updatePortProxyUi() {
       const pp = state.config.portProxy || {};
       $('pp-listen-host').value = pp.listenHost || '127.0.0.1';
-      $('pp-listen-port').value = pp.listenPort || '';
+      $('pp-listen-port').value = pp.listenPort || 5559;
       $('pp-connect-host').value = pp.connectHost || '';
-      $('pp-connect-port').value = pp.connectPort || '';
-      $('pp-updated').textContent = pp.updatedAt
-        ? `最后记录：${new Date(pp.updatedAt).toLocaleString()}`
-        : '尚未记录（保存后会记住命令）';
+      $('pp-connect-port').value = pp.connectPort || 5559;
+      $('pp-updated').textContent = pp.updatedAt ? `最后记录：${new Date(pp.updatedAt).toLocaleString()}` : '尚未记录';
+      const rules = state.portProxyRules || [];
+      $('pp-current').textContent = rules.length
+        ? `系统当前：${rules.map(r => `${r.listenHost}:${r.listenPort} → ${r.connectHost}:${r.connectPort}`).join('；')}`
+        : '系统当前：暂无 portproxy 规则';
       updatePortProxyPreview();
-      const cur = (state.portProxyRules || []).find(
-        r => r.listenHost === pp.listenHost && Number(r.listenPort) === Number(pp.listenPort)
-      );
-      if (!cur) {
-        $('pp-current').textContent = '系统当前未检测到该监听规则';
-      } else if (cur.connectHost === pp.connectHost && Number(cur.connectPort) === Number(pp.connectPort)) {
-        $('pp-current').textContent = `系统当前：${cur.listenHost}:${cur.listenPort} → ${cur.connectHost}:${cur.connectPort}（与记录一致）`;
-      } else {
-        $('pp-current').textContent = `系统当前：${cur.listenHost}:${cur.listenPort} → ${cur.connectHost}:${cur.connectPort}（与记录不一致）`;
-      }
+    }
+
+    let batchSelectHandle = null;
+
+    function renderDefaultModelSelect() {
+      const defCh = (state.config.channels || []).find(c => c.id === state.config.defaultChannelId) || state.config.channels?.[0];
+      const models = new Set(defCh?.models || []);
+      if (state.config.defaultModel) models.add(state.config.defaultModel);
+      const items = [...models].map(m => ({ value: m, label: m, displayLabel: m }));
+      createSleekSelect({
+        host: $('defaultModel-host'),
+        value: state.config.defaultModel || '',
+        items,
+        placeholder: '选择默认目标模型',
+        onChange: val => { state.config.defaultModel = val; },
+      });
+    }
+
+    function renderChannels() {
+      const list = $('channel-list');
+      list.innerHTML = '';
+      const channels = state.config.channels || [];
+      $('badge-channels').textContent = channels.length;
+
+      channels.forEach((ch, idx) => {
+        const isDef = ch.id === state.config.defaultChannelId;
+        const card = document.createElement('div');
+        card.className = 'channel-item' + (isDef ? ' default' : '');
+        card.innerHTML = `
+          <div class="card-head">
+            <div class="row">
+              <strong>${ch.name}</strong>
+              <code>${ch.id}</code>
+              ${isDef ? '<span class="status-tag">默认渠道</span>' : ''}
+            </div>
+            <div class="row">
+              ${!isDef ? `<button type="button" class="small act-def">设为默认</button>` : ''}
+              <button type="button" class="small primary act-fetch" title="拉取该渠道可用模型">${ICON_FETCH} 拉取 (${(ch.models || []).length})</button>
+              ${channels.length > 1 ? `<button type="button" class="icon-btn sm danger act-del" title="删除此渠道" aria-label="删除渠道">${ICON_TRASH}</button>` : ''}
+            </div>
+          </div>
+          <div class="grid-2">
+            <label class="field">渠道名称
+              <input type="text" class="ch-name" value="${ch.name.replace(/"/g, '&quot;')}" />
+            </label>
+            <label class="field">协议类型
+              <div class="ch-proto-host"></div>
+            </label>
+            <label class="field">Base URL
+              <input type="text" class="ch-url" value="${ch.baseUrl.replace(/"/g, '&quot;')}" placeholder="http://127.0.0.1:5559" />
+            </label>
+            <label class="field">API Key（可选）
+              <input type="password" class="ch-key" value="${(ch.apiKey || '').replace(/"/g, '&quot;')}" placeholder="sk-..." autocomplete="off" />
+            </label>
+          </div>
+          <div class="chips">
+            ${(ch.models || []).length
+              ? ch.models.map(m => `<code>${m}</code>`).join('')
+              : '<span class="muted">暂无模型缓存，请点击右侧“拉取”</span>'}
+          </div>
+        `;
+
+        createSleekSelect({
+          host: card.querySelector('.ch-proto-host'),
+          value: ch.protocol === 'openai' ? 'openai' : 'anthropic',
+          items: [
+            { value: 'anthropic', label: 'Anthropic (/v1/messages)' },
+            { value: 'openai', label: 'OpenAI (/v1/chat/completions)' },
+          ],
+          onChange: val => { ch.protocol = val; },
+        });
+
+        card.querySelector('.ch-name').oninput = e => { ch.name = e.target.value; };
+        card.querySelector('.ch-url').oninput = e => { ch.baseUrl = e.target.value; };
+        card.querySelector('.ch-key').oninput = e => { ch.apiKey = e.target.value; };
+
+        const defBtn = card.querySelector('.act-def');
+        if (defBtn) {
+          defBtn.onclick = () => {
+            state.config.defaultChannelId = ch.id;
+            saveConfig().catch(e => showNotice(e.message, true));
+          };
+        }
+        const delBtn = card.querySelector('.act-del');
+        if (delBtn) {
+          delBtn.onclick = () => {
+            state.config.channels.splice(idx, 1);
+            if (state.config.defaultChannelId === ch.id) {
+              state.config.defaultChannelId = state.config.channels[0].id;
+            }
+            render();
+          };
+        }
+        card.querySelector('.act-fetch').onclick = async e => {
+          const btn = e.currentTarget;
+          btn.disabled = true;
+          btn.textContent = '拉取中…';
+          try {
+            await saveConfig(true);
+            const res = await fetch('/__admin/api/fetch-upstream', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ channelId: ch.id, baseUrl: ch.baseUrl, apiKey: ch.apiKey }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data?.error?.message || '拉取失败');
+            state.config = data.config;
+            render();
+            showNotice(`[${ch.name}] 成功拉取 ${data.models.length} 个模型！`);
+          } catch (err) {
+            showNotice(`[${ch.name}] 拉取失败：` + err.message, true);
+          } finally {
+            btn.disabled = false;
+          }
+        };
+        list.appendChild(card);
+      });
     }
 
     function render() {
@@ -459,27 +1044,36 @@
       const addr = `http://${cfg.host}:${cfg.port}`;
       $('listen-addr').textContent = addr;
       $('gateway-url').textContent = addr;
-      $('upstream').value = cfg.upstream || '';
-      $('apiKey').value = cfg.apiKey || '';
+
+      createSleekSelect({
+        host: $('defaultChannel-host'),
+        value: cfg.defaultChannelId || cfg.channels?.[0]?.id || '',
+        items: (cfg.channels || []).map(ch => ({
+          value: ch.id,
+          label: `${ch.name} (${ch.protocol === 'openai' ? 'OpenAI' : 'Anthropic'})`,
+        })),
+        onChange: val => {
+          cfg.defaultChannelId = val;
+          renderDefaultModelSelect();
+        },
+      });
+
+      renderDefaultModelSelect();
+      batchSelectHandle = createSleekSelect({
+        host: $('batch-target-host'),
+        value: encodeTarget(cfg.defaultChannelId, cfg.defaultModel),
+        items: buildGroupedItems(encodeTarget(cfg.defaultChannelId, cfg.defaultModel), false),
+      });
+
       $('exposeV1').checked = cfg.exposeClaudeModelsOnV1Models !== false;
       $('rewriteAll').checked = cfg.rewriteAllClaudeModels !== false;
-
-      fillUpstreamSelect($('defaultModel'), cfg.defaultModel, false);
-      fillUpstreamSelect($('batch-target'), cfg.defaultModel, false);
-
-      const ups = cfg.upstreamModels || [];
-      $('upstream-count').textContent = ups.length;
-      $('upstream-chips').innerHTML = ups.length
-        ? ups.map(m => `<span class="chip"><code>${m}</code></span>`).join('')
-        : '<span class="muted">尚未拉取，请点击右上角“一键获取上游所有模型”</span>';
+      const san = cfg.sanitize || {};
+      $('san-betas').checked = san.stripBetas === true;
+      $('san-cache').checked = san.stripCacheControl === true;
+      $('san-thinking').checked = san.stripThinking === true;
 
       const tbody = $('model-rows');
       tbody.innerHTML = '';
-      const usedCount = {};
-      cfg.claudeModels.forEach(m => {
-        const mapped = cfg.modelMap[m.id];
-        if (mapped) usedCount[mapped] = (usedCount[mapped] || 0) + 1;
-      });
       cfg.claudeModels.forEach((m, idx) => {
         const tr = document.createElement('tr');
         const tdEnabled = document.createElement('td');
@@ -496,22 +1090,24 @@
         tdLabel.textContent = m.label || m.id;
 
         const tdMap = document.createElement('td');
-        const sel = document.createElement('select');
-        const rowUsage = { ...usedCount };
-        const ownMapped = cfg.modelMap[m.id];
-        if (ownMapped) rowUsage[ownMapped] = Math.max(0, (rowUsage[ownMapped] || 0) - 1);
-        fillUpstreamSelect(sel, ownMapped || '', true, rowUsage);
-        sel.onchange = () => {
-          if (sel.value) cfg.modelMap[m.id] = sel.value;
-          else delete cfg.modelMap[m.id];
-          render();
-        };
-        tdMap.appendChild(sel);
+        const curVal = getMappingValue(m.id);
+        createSleekSelect({
+          host: tdMap,
+          value: curVal,
+          items: buildGroupedItems(curVal, true),
+          onChange: val => {
+            if (val) cfg.modelMap[m.id] = decodeTarget(val);
+            else delete cfg.modelMap[m.id];
+          },
+        });
 
         const tdAct = document.createElement('td');
         const delBtn = document.createElement('button');
-        delBtn.className = 'small';
-        delBtn.textContent = '删除';
+        delBtn.type = 'button';
+        delBtn.className = 'icon-btn sm danger';
+        delBtn.title = '删除此模型';
+        delBtn.setAttribute('aria-label', '删除此模型');
+        delBtn.innerHTML = ICON_TRASH;
         delBtn.onclick = () => {
           cfg.claudeModels.splice(idx, 1);
           delete cfg.modelMap[m.id];
@@ -523,13 +1119,35 @@
         tbody.appendChild(tr);
       });
 
+      renderChannels();
+
+      const logList = state.logs || [];
+      $('badge-models').textContent = (cfg.claudeModels || []).length;
+      $('badge-logs').textContent = logList.length;
       const logsEl = $('logs');
-      logsEl.innerHTML = (state.logs && state.logs.length)
-        ? state.logs.map(l => `<div class="log-item">[${l.time.slice(11,19)}] ${l.method} ${l.path} | <b>${l.originalModel}</b> → <b>${l.mappedModel}</b> (HTTP ${l.status})</div>`).join('')
+      logsEl.innerHTML = logList.length
+        ? logList.map(l => {
+          const isErr = l.status >= 400;
+          const timeStr = (l.time || '').slice(11, 19);
+          const timing = l.ttftMs != null ? `首字 ${l.ttftMs}ms / 总 ${l.durationMs}ms` : `${l.durationMs ?? 0}ms`;
+          const usage = l.usage ? ` · Token ${l.usage.input_tokens || 0}→${l.usage.output_tokens || 0}` : '';
+          const esc = s => String(s || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          return `<div class="log-card ${isErr ? 'err' : ''}">
+            <div class="log-summary">
+              <span class="status-tag ${isErr ? 'err' : ''}">HTTP ${l.status}</span>
+              <span class="proto-tag">${esc(l.channel || '-')} · ${esc(l.protocol || '-')}</span>
+              <span>[${timeStr}] ${esc(l.method)} ${esc(l.path)}</span>
+              <span><b>${esc(l.originalModel)}</b> → <b>${esc(l.mappedModel)}</b></span>
+              <span class="muted">(${timing}${usage})</span>
+            </div>
+            ${l.errorDetail ? `<div class="log-error-box">${esc(l.errorDetail)}</div>` : ''}
+          </div>`;
+        }).join('')
         : '<span class="muted">暂无请求日志</span>';
 
       updateNameToggle();
       updateHttpsUi();
+      updateAutoStartUi();
       updatePortProxyUi();
     }
 
@@ -539,12 +1157,14 @@
       render();
     }
 
-    async function saveConfig() {
-      state.config.upstream = $('upstream').value.trim();
-      state.config.apiKey = $('apiKey').value.trim();
-      state.config.defaultModel = $('defaultModel').value;
+    async function saveConfig(silent = false) {
       state.config.exposeClaudeModelsOnV1Models = $('exposeV1').checked;
       state.config.rewriteAllClaudeModels = $('rewriteAll').checked;
+      state.config.sanitize = {
+        stripBetas: $('san-betas').checked,
+        stripCacheControl: $('san-cache').checked,
+        stripThinking: $('san-thinking').checked,
+      };
       const res = await fetch('/__admin/api/config', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -553,56 +1173,101 @@
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error?.message || '保存失败');
       state.config = data.config;
-      render();
-      showNotice('配置与模型映射已保存并立即生效！');
+      if (!silent) {
+        render();
+        showNotice('配置、渠道与模型映射已保存并立即生效！');
+      }
     }
 
     $('btn-fetch').onclick = async () => {
       const btn = $('btn-fetch');
       btn.disabled = true;
-      btn.textContent = '正在拉取…';
+      btn.textContent = '拉取中…';
       try {
+        await saveConfig(true);
         const res = await fetch('/__admin/api/fetch-upstream', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({
-            upstream: $('upstream').value.trim(),
-            apiKey: $('apiKey').value.trim(),
-          }),
+          body: JSON.stringify({ channelId: state.config.defaultChannelId }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data?.error?.message || '拉取失败');
         state.config = data.config;
         render();
-        showNotice(`成功从上游获取 ${data.models.length} 个模型！`);
+        showNotice(`成功从默认渠道获取 ${data.models.length} 个模型！`);
       } catch (e) {
         showNotice('拉取上游模型失败：' + e.message, true);
       } finally {
         btn.disabled = false;
-        btn.textContent = '一键获取上游所有模型';
+        btn.innerHTML = `${ICON_FETCH} 拉取模型`;
       }
+    };
+
+    $('btn-fetch-all-channels').onclick = async () => {
+      const btn = $('btn-fetch-all-channels');
+      btn.disabled = true;
+      btn.textContent = '拉取中…';
+      try {
+        await saveConfig(true);
+        let okCount = 0;
+        for (const ch of state.config.channels) {
+          const res = await fetch('/__admin/api/fetch-upstream', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ channelId: ch.id, baseUrl: ch.baseUrl, apiKey: ch.apiKey }),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            state.config = data.config;
+            okCount++;
+          }
+        }
+        render();
+        showNotice(`已完成 ${okCount}/${state.config.channels.length} 个渠道的模型拉取！`);
+      } catch (e) {
+        showNotice('批量拉取失败：' + e.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '全部拉取';
+      }
+    };
+
+    $('btn-add-channel').onclick = () => {
+      const idx = state.config.channels.length + 1;
+      state.config.channels.push({
+        id: `ch-${Date.now().toString(36)}`,
+        name: `新渠道 ${idx}`,
+        protocol: 'openai',
+        baseUrl: 'http://127.0.0.1:11434/v1',
+        apiKey: '',
+        models: [],
+      });
+      render();
     };
 
     $('btn-save').onclick = () => saveConfig().catch(e => showNotice(e.message, true));
     $('btn-save-bottom').onclick = () => saveConfig().catch(e => showNotice(e.message, true));
+    $('btn-save-channels').onclick = () => saveConfig().catch(e => showNotice(e.message, true));
+    $('btn-save-settings').onclick = () => saveConfig().catch(e => showNotice(e.message, true));
+
     $('btn-toggle-name').onclick = () => {
       state.config.showMappedModelInName = !(state.config.showMappedModelInName !== false);
       saveConfig()
         .then(() => showNotice(state.config.showMappedModelInName
-          ? '模型名称已切换为带映射后缀（如 Claude Fable 5.2 (glm-5.3)）'
+          ? '模型名称已切换为带映射后缀'
           : '模型名称已切换为仅 Claude 名称'))
         .catch(e => showNotice(e.message, true));
     };
     $('btn-refresh-logs').onclick = () => loadState();
     $('btn-batch').onclick = () => {
-      const target = $('batch-target').value;
-      if (!target) return;
-      state.config.defaultModel = target;
+      const targetVal = batchSelectHandle?.getValue();
+      if (!targetVal) return;
+      const target = decodeTarget(targetVal);
       for (const m of state.config.claudeModels) {
-        state.config.modelMap[m.id] = target;
+        state.config.modelMap[m.id] = { ...target };
       }
       render();
-      showNotice(`已将所有 Claude 模型映射设为 ${target}，请点击“保存配置”生效。`);
+      showNotice(`已将所有 Claude 模型映射设为 ${target.model}，请点击保存生效。`);
     };
     $('btn-add-claude').onclick = () => {
       const id = $('new-claude-id').value.trim();
@@ -618,7 +1283,7 @@
     };
     $('btn-copy-url').onclick = async () => {
       await navigator.clipboard.writeText($('gateway-url').textContent);
-      showNotice('已复制 Gateway URL');
+      showNotice('已复制 HTTP 地址');
     };
     $('btn-copy-https').onclick = async () => {
       await navigator.clipboard.writeText($('https-url').textContent);
@@ -670,6 +1335,66 @@
         btn.disabled = false;
       }
     };
+
+    function updateAutoStartUi() {
+      const as = state.autoStart || {};
+      const btn = $('btn-autostart-toggle');
+      const st = $('autostart-status');
+      if (!btn || !st) return;
+      if (!as.supported) {
+        st.textContent = '仅支持 Windows';
+        btn.disabled = true;
+        return;
+      }
+      st.textContent = as.enabled ? `已开启（任务状态：${as.state || 'Ready'}）` : '未开启';
+      btn.textContent = as.enabled ? '取消开机自启' : '一键开启开机自启';
+    }
+
+    $('btn-autostart-toggle').onclick = async () => {
+      const btn = $('btn-autostart-toggle');
+      const enable = !(state.autoStart && state.autoStart.enabled);
+      btn.disabled = true;
+      btn.textContent = enable ? '正在注册…' : '正在移除…';
+      try {
+        const res = await fetch('/__admin/api/autostart', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ enabled: enable }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.error?.message || '操作失败');
+        state.autoStart = data.autoStart;
+        updateAutoStartUi();
+        showNotice(enable ? '已注册开机自启计划任务 (ClaudeGatewayProxy)' : '已取消开机自启任务');
+      } catch (e) {
+        showNotice('操作失败：' + e.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    function switchTab(tabName) {
+      closeActiveDropdown();
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.dataset.panel === tabName);
+      });
+      try { localStorage.setItem('cgp:activeTab', tabName); } catch {}
+    }
+
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    try {
+      const savedTab = localStorage.getItem('cgp:activeTab');
+      if (savedTab && document.querySelector(`.nav-tab[data-tab="${savedTab}"]`)) {
+        switchTab(savedTab);
+      }
+    } catch {}
 
     loadState();
   </script>
